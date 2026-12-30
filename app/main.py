@@ -13,6 +13,8 @@ from app.core.middlewares import log_requests_middleware
 from app.core.service_checker import check_all_services
 from app.db.seed import seed_all_data
 from app.routers.auth import router as auth_router
+from app.routers.permission import router as permission_router
+from app.routers.role import router as role_router
 
 
 @asynccontextmanager
@@ -21,7 +23,7 @@ async def lifespan(app: FastAPI):
     log_file = init_logger_file()
 
     logger.info("=" * 50)
-    logger.info("[STARTUP] Đang kiểm tra kết nối dịch vụ...")
+    logger.info("[STARTUP] Checking service connections...")
     logger.info(f"[LOG FILE] logs/{log_file.name}")
     logger.info("=" * 50)
 
@@ -34,7 +36,7 @@ async def lifespan(app: FastAPI):
             async with async_session_factory() as session:
                 await seed_all_data(session)
         except Exception as e:
-            logger.error(f"[STARTUP] Lỗi trong quá trình seed dữ liệu: {e}")
+            logger.error(f"[STARTUP] Error while seeding initial data: {e}")
 
     logger.info("=" * 50)
     yield
@@ -66,6 +68,8 @@ app.add_middleware(
 
 # Đăng ký các Router nghiệp vụ
 app.include_router(auth_router)
+app.include_router(role_router)
+app.include_router(permission_router)
 
 
 @app.get("/", include_in_schema=False)
@@ -76,7 +80,7 @@ async def root() -> RedirectResponse:
 @app.get("/health", tags=["Healthcheck"])
 async def health_check() -> dict[str, Any]:
     """Endpoint kiểm tra trạng thái hoạt động của server và các dịch vụ."""
-    logger.info("[HEALTHCHECK] Kiểm tra trạng thái server và dịch vụ...")
+    logger.info("[HEALTHCHECK] Checking server and service statuses...")
     return {
         "server": settings.app_name,
         "message": "Server is running",

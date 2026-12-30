@@ -65,7 +65,9 @@ def require_permission(permission_code: str) -> Callable:
         current_user: CurrentUser,
         db: DbSession,
     ) -> User:
-        user_role_names = [role.name for role in current_user.roles]
+        user_role_names = [
+            role.name for role in current_user.roles if not role.delete_flag
+        ]
 
         # Quản trị viên (admin) mặc định sở hữu toàn bộ quyền trong hệ thống
         if "admin" in user_role_names:

@@ -78,7 +78,7 @@ async def log_requests_middleware(request: Request, call_next):
     except Exception as e:
         duration_ms = (time.perf_counter() - start_time) * 1000
         logger.error(
-            f"API {method} {path} | ERROR | Time: {duration_ms:.2f}ms | Client: {client_ip} | Lỗi: {e}",
+            f"API {method} {path} | ERROR | Time: {duration_ms:.2f}ms | Client: {client_ip} | Error: {e}",
             exc_info=True,
         )
         raise

@@ -26,12 +26,11 @@ class AuthMsg:
 class RoleMsg:
     ROLE_NOT_FOUND = "Role not found"
     ROLE_NAME_EXISTS = "Role name already exists"
+    ROLE_NAME_REQUIRED = "Role name cannot be empty"
     SYSTEM_ROLE_PROTECTED = "System core role cannot be modified or deleted"
     CANNOT_DELETE_ROLE_WITH_USERS = "Cannot delete role assigned to active users"
-
-
-class TermMsg:
-    TERM_NOT_FOUND = "Term version not found"
-    TERM_VERSION_EXISTS = "Term version already exists"
-    ACTIVE_TERM_PROTECTED = "Active term cannot be deleted"
-    CANNOT_ACTIVATE_EXPIRED_TERM = "Cannot activate expired term version"
+    INVALID_PERMISSION_IDS = "One or more permission IDs do not exist"
+    ROLE_CREATED = "Role created successfully"
+    ROLE_UPDATED = "Role updated successfully"
+    ROLE_DELETED = "Role deleted successfully"
+    ROLE_PERMISSIONS_UPDATED = "Role permissions updated successfully"

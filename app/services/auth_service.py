@@ -91,12 +91,13 @@ class AuthService:
         if not user.password_hash or not verify_password(
             payload.password, user.password_hash
         ):
-            # Tăng số lần thử sai
+            # Tăng số lần thử sai và commit ngay trước khi raise (tránh get_db rollback)
             await self.user_repo.increment_failed_attempts(
                 user,
                 max_attempts=settings.max_failed_login_attempts,
                 lock_minutes=settings.account_lock_minutes,
             )
+            await self.db.commit()
             if user.locked_until and user.locked_until > now:
                 raise ForbiddenError(
                     f"{AuthMsg.ACCOUNT_LOCKED} due to too many failed attempts"

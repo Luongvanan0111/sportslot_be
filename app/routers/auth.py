@@ -19,8 +19,8 @@ router = APIRouter(prefix="/api/v1/auth", tags=["Auth"])
     "/sign-in",
     response_model=ApiResponse[SignInResponseData],
     status_code=status.HTTP_200_OK,
-    summary="Đăng nhập tài khoản bằng Email hoặc Username",
-    description="Xác thực thông tin người dùng, kiểm tra khóa tài khoản, trả về JWT Access Token, Refresh Token và thông tin phân quyền.",
+    summary="Sign in with email or username",
+    description="Authenticate user credentials, check account lock status, and return JWT access/refresh tokens with role and permission details.",
 )
 async def sign_in(
     payload: SignInRequest,
@@ -40,8 +40,8 @@ async def sign_in(
     "/refresh-token",
     response_model=ApiResponse[SignInResponseData],
     status_code=status.HTTP_200_OK,
-    summary="Làm mới Access Token bằng Refresh Token",
-    description="Thu hồi refresh token cũ, cấp mới cặp access token và refresh token.",
+    summary="Refresh access token using a refresh token",
+    description="Revoke the old refresh token and issue a new access/refresh token pair.",
 )
 async def refresh_token(
     payload: RefreshTokenRequest,
@@ -61,8 +61,8 @@ async def refresh_token(
     "/logout",
     response_model=ApiResponse[None],
     status_code=status.HTTP_200_OK,
-    summary="Đăng xuất và thu hồi phiên làm việc",
-    description="Thu hồi refresh token trong cơ sở dữ liệu và dọn sạch phiên người dùng.",
+    summary="Sign out and revoke active session",
+    description="Revoke the refresh token in the database and clear the user session.",
 )
 async def logout(
     current_user: CurrentUser,
@@ -84,8 +84,8 @@ async def logout(
     "/me",
     response_model=ApiResponse[UserAuthResponse],
     status_code=status.HTTP_200_OK,
-    summary="Lấy thông tin tài khoản hiện tại",
-    description="Giải mã Bearer token và trả về thông tin profile, roles và permissions của người dùng đang đăng nhập.",
+    summary="Get current authenticated user profile",
+    description="Decode the Bearer token and return the authenticated user's profile, roles, and permissions.",
 )
 async def get_me(
     current_user: CurrentUser,

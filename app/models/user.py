@@ -11,7 +11,6 @@ from app.utils.enums import UserStatus
 if TYPE_CHECKING:
     from app.models.profile import Profile
     from app.models.role import RefreshToken, Role
-    from app.models.term import UserTermAcceptance
 
 
 class User(Base, BigIntPrimaryKeyMixin, AuditMixin):
@@ -85,13 +84,6 @@ class User(Base, BigIntPrimaryKeyMixin, AuditMixin):
     # Quan hệ 1-N với RefreshToken
     refresh_tokens: Mapped[list["RefreshToken"]] = relationship(
         "RefreshToken",
-        back_populates="user",
-        cascade="all, delete-orphan",
-    )
-
-    # Quan hệ 1-N với UserTermAcceptance
-    term_acceptances: Mapped[list["UserTermAcceptance"]] = relationship(
-        "UserTermAcceptance",
         back_populates="user",
         cascade="all, delete-orphan",
     )

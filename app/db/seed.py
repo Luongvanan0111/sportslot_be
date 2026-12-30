@@ -11,65 +11,81 @@ from app.utils.enums import RoleEnum, UserStatus
 from app.utils.text import normalize_text
 from app.utils.timezone import now_vn
 
-# Ma trận phân quyền 16 permissions hạt nhân
-_PERMISSION_GRANTS: dict[str, list[RoleEnum]] = {
+# Danh mục mô tả cho toàn bộ 23 permissions hạt nhân (Quản trị + Nghiệp vụ)
+_PERMISSION_CATALOG: dict[str, tuple[str, list[RoleEnum]]] = {
     # Nhóm Role
-    "role:list": [],
-    "role:create": [],
-    "role:update": [],
-    "role:delete": [],
+    "role:list": ("View roles list and role details", []),
+    "role:create": ("Create new custom roles", []),
+    "role:update": ("Update role details and assign permissions", []),
+    "role:delete": ("Delete custom roles", []),
     # Nhóm Permission
-    "permission:list": [],
-    "permission:create": [],
-    "permission:update": [],
-    "permission:delete": [],
-    # Nhóm Term
-    "term:list": [],
-    "term:create": [],
-    "term:update": [],
-    "term:delete": [],
+    "permission:list": ("View system permissions catalog", []),
+    "permission:create": ("Create new system permissions", []),
+    "permission:update": ("Update system permissions", []),
+    "permission:delete": ("Delete system permissions", []),
     # Nhóm User
-    "user:list": [],
-    "user:create": [],
-    "user:update": [],
-    "user:delete": [],
+    "user:list": ("View users list and user details", []),
+    "user:create": ("Create new user accounts", []),
+    "user:update": ("Update user status, profile, and role assignments", []),
+    "user:delete": ("Delete or deactivate user accounts", []),
+
+}
+
+_SYSTEM_ROLE_DESCRIPTIONS: dict[str, str] = {
+    RoleEnum.ADMIN.value: "System administrator with full access to all modules and permissions",
+    RoleEnum.OWNER.value: "Sports venue owner managing venues, courts, schedules, and venue bookings",
+    RoleEnum.USER.value: "Standard customer searching venues, booking courts, and managing personal reservations",
 }
 
 
 async def seed_all_data(db: AsyncSession) -> None:
     """Khởi tạo dữ liệu mẫu ban đầu: Roles, Permissions, Admin account & Profile (Idempotent)."""
-    logger.info("[SEED] Bắt đầu quá trình seed dữ liệu hệ thống...")
+    logger.info("[SEED] Starting system data seeding...")
     role_repo = RoleRepository(db)
     user_repo = UserRepository(db)
 
-    # 1. Seed danh mục 3 Roles
+    # 1. Seed danh mục 3 Roles hệ thống
     role_entities: dict[str, int] = {}
     for role_enum in RoleEnum:
         role_name = role_enum.value
+        default_desc = _SYSTEM_ROLE_DESCRIPTIONS.get(
+            role_name, f"System role: {role_name}"
+        )
         existing_role = await role_repo.get_by_name(role_name)
         if not existing_role:
             created_role = await role_repo.create_role(
                 name=role_name,
-                description=f"System role: {role_name}",
+                description=default_desc,
+                created_by="system",
             )
             role_entities[role_name] = created_role.id
-            logger.info(f"  [SEED] Đã tạo role: {role_name}")
         else:
+            if (
+                not existing_role.description
+                or existing_role.description == f"System role: {role_name}"
+            ):
+                existing_role.description = default_desc
+            if not existing_role.created_by:
+                existing_role.created_by = "system"
             role_entities[role_name] = existing_role.id
 
     admin_role_id = role_entities[RoleEnum.ADMIN.value]
 
-    # 2. Seed danh mục 16 Permissions kỹ thuật và gán quyền cho Admin
-    for perm_code, assigned_roles in _PERMISSION_GRANTS.items():
+    # 2. Seed danh mục Permissions kỹ thuật & nghiệp vụ và gán quyền mặc định
+    for perm_code, (perm_desc, assigned_roles) in _PERMISSION_CATALOG.items():
         existing_perm = await role_repo.get_permission_by_code(perm_code)
         if not existing_perm:
             perm = await role_repo.create_permission(
                 code=perm_code,
-                description=f"Permission for {perm_code}",
+                description=perm_desc,
             )
             perm_id = perm.id
-            logger.info(f"  [SEED] Đã tạo permission: {perm_code}")
         else:
+            if (
+                not existing_perm.description
+                or existing_perm.description == f"Permission for {perm_code}"
+            ):
+                existing_perm.description = perm_desc
             perm_id = existing_perm.id
 
         # Admin luôn nhận toàn bộ 100% permissions
@@ -84,10 +100,10 @@ async def seed_all_data(db: AsyncSession) -> None:
     # 3. Seed tài khoản Admin mặc định & Profile nếu có cấu hình trong .env
     if not settings.admin_email or not settings.admin_password:
         logger.warning(
-            "  [SEED] Bỏ qua seed tài khoản Admin: ADMIN_EMAIL hoặc ADMIN_PASSWORD chưa được cấu hình trong .env"
+            "  [SEED] Skipping Admin account seed: ADMIN_EMAIL or ADMIN_PASSWORD is not configured in .env"
         )
         await db.commit()
-        logger.info("[SEED] Hoàn thành seed dữ liệu hệ thống (Roles & Permissions) thành công!")
+        logger.info("[SEED] Completed system data seeding (Roles & Permissions) successfully.")
         return
 
     admin_user = await user_repo.get_by_identifier(settings.admin_email)
@@ -117,12 +133,9 @@ async def seed_all_data(db: AsyncSession) -> None:
         )
         db.add(admin_profile)
         await db.flush()
-        logger.info(
-            f"  [SEED] Đã tạo tài khoản Admin mặc định: {settings.admin_email} ({settings.admin_username})"
-        )
     else:
         # Đảm bảo admin có vai trò admin
         await role_repo.assign_role_to_user(admin_user.id, admin_role_id)
 
     await db.commit()
-    logger.info("[SEED] Hoàn thành seed dữ liệu hệ thống thành công!")
+    logger.info("[SEED] Completed system data seeding successfully.")

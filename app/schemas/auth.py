@@ -9,12 +9,12 @@ class SignInRequest(BaseModel):
     identifier: str = Field(
         ...,
         min_length=1,
-        description="Địa chỉ Email hoặc Tên đăng nhập (Username)",
+        description="Email address or username",
     )
     password: str = Field(
         ...,
         min_length=6,
-        description="Mật khẩu tài khoản",
+        description="Account password",
     )
 
 
@@ -24,7 +24,7 @@ class RefreshTokenRequest(BaseModel):
     refresh_token: str = Field(
         ...,
         min_length=1,
-        description="Chuỗi Refresh Token cần làm mới",
+        description="Refresh token to exchange for a new token pair",
     )
 
 
@@ -33,7 +33,7 @@ class LogoutRequest(BaseModel):
 
     refresh_token: str | None = Field(
         default=None,
-        description="Chuỗi Refresh Token cụ thể cần thu hồi (tùy chọn)",
+        description="Specific refresh token to revoke (optional)",
     )
 
 

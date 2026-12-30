@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import DateTime, ForeignKey, Text, func
+from sqlalchemy import DateTime, ForeignKey, Index, Text, func, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -55,10 +55,18 @@ class Role(Base, BigIntPrimaryKeyMixin, AuditMixin):
     """Bảng danh mục các vai trò trong hệ thống (admin, owner, user)."""
 
     __tablename__ = "roles"
+    __table_args__ = (
+        Index(
+            "uq_roles_name_active",
+            "name",
+            unique=True,
+            postgresql_where=text("delete_flag IS FALSE"),
+            sqlite_where=text("delete_flag = 0"),
+        ),
+    )
 
     name: Mapped[str] = mapped_column(
         Text,
-        unique=True,
         index=True,
         nullable=False,
     )
