@@ -34,3 +34,25 @@ class RoleMsg:
     ROLE_UPDATED = "Role updated successfully"
     ROLE_DELETED = "Role deleted successfully"
     ROLE_PERMISSIONS_UPDATED = "Role permissions updated successfully"
+
+
+class TermMsg:
+    TERM_NOT_FOUND = "Term not found"
+    ACTIVE_TERM_NOT_FOUND = "No active term found"
+    TERM_TITLE_EXISTS = (
+        "A term with this title already exists. Please edit the existing term instead."
+    )
+    TERM_TITLE_REQUIRED = "Term title cannot be empty"
+    TERM_CONTENT_REQUIRED = "Term content cannot be empty"
+    ACTIVE_TERM_PROTECTED = "Active term cannot be deleted"
+    ACTIVE_TERM_REQUIRED_FOR_DELETE = (
+        "At least one active term must exist in the system before deleting a term"
+    )
+    CANNOT_DEACTIVATE_ACTIVE_TERM = (
+        "Active term cannot be deactivated. Please activate another term instead."
+    )
+    TERM_ALREADY_ACTIVE = "Term is already active"
+    TERM_CREATED = "Term created successfully"
+    TERM_UPDATED = "Term updated successfully"
+    TERM_ACTIVATED = "Term activated successfully"
+    TERM_DELETED = "Term deleted successfully"

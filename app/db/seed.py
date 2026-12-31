@@ -11,7 +11,7 @@ from app.utils.enums import RoleEnum, UserStatus
 from app.utils.text import normalize_text
 from app.utils.timezone import now_vn
 
-# Danh mục mô tả cho toàn bộ 23 permissions hạt nhân (Quản trị + Nghiệp vụ)
+# Danh mục mô tả cho toàn bộ 16 permissions hạt nhân (Quản trị)
 _PERMISSION_CATALOG: dict[str, tuple[str, list[RoleEnum]]] = {
     # Nhóm Role
     "role:list": ("View roles list and role details", []),
@@ -23,12 +23,16 @@ _PERMISSION_CATALOG: dict[str, tuple[str, list[RoleEnum]]] = {
     "permission:create": ("Create new system permissions", []),
     "permission:update": ("Update system permissions", []),
     "permission:delete": ("Delete system permissions", []),
+    # Nhóm Term
+    "term:list": ("View terms of service list and details", []),
+    "term:create": ("Create new terms of service", []),
+    "term:update": ("Edit and activate terms of service", []),
+    "term:delete": ("Delete draft or archived terms of service", []),
     # Nhóm User
     "user:list": ("View users list and user details", []),
     "user:create": ("Create new user accounts", []),
     "user:update": ("Update user status, profile, and role assignments", []),
     "user:delete": ("Delete or deactivate user accounts", []),
-
 }
 
 _SYSTEM_ROLE_DESCRIPTIONS: dict[str, str] = {

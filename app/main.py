@@ -15,6 +15,7 @@ from app.db.seed import seed_all_data
 from app.routers.auth import router as auth_router
 from app.routers.permission import router as permission_router
 from app.routers.role import router as role_router
+from app.routers.term import router as term_router
 
 
 @asynccontextmanager
@@ -70,6 +71,7 @@ app.add_middleware(
 app.include_router(auth_router)
 app.include_router(role_router)
 app.include_router(permission_router)
+app.include_router(term_router)
 
 
 @app.get("/", include_in_schema=False)

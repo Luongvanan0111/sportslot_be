@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import DateTime, ForeignKey, Text, func
+from sqlalchemy import Boolean, DateTime, ForeignKey, Index, Text, func, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -12,15 +12,19 @@ if TYPE_CHECKING:
 
 
 class Term(Base, BigIntPrimaryKeyMixin, AuditMixin):
-    """Bảng lưu trữ các phiên bản Điều khoản dịch vụ và Chính sách."""
+    """Bảng lưu trữ các Điều khoản dịch vụ và Chính sách."""
 
     __tablename__ = "terms"
-
-    version: Mapped[str] = mapped_column(
-        Text,
-        index=True,
-        nullable=False,
+    __table_args__ = (
+        Index(
+            "uq_terms_single_active",
+            "is_active",
+            unique=True,
+            postgresql_where=text("is_active IS TRUE AND delete_flag IS FALSE"),
+            sqlite_where=text("is_active = 1 AND delete_flag = 0"),
+        ),
     )
+
     title: Mapped[str] = mapped_column(
         Text,
         nullable=False,
@@ -39,9 +43,16 @@ class Term(Base, BigIntPrimaryKeyMixin, AuditMixin):
         index=True,
         nullable=False,
     )
+    is_active: Mapped[bool] = mapped_column(
+        Boolean,
+        default=False,
+        server_default="false",
+        index=True,
+        nullable=False,
+    )
 
     # Lịch sử chấp thuận điều khoản của người dùng
-    acceptances: Mapped[list["UserTermAcceptance"]] = relationship(
+    acceptances: Mapped[list[UserTermAcceptance]] = relationship(
         "UserTermAcceptance",
         back_populates="term",
         cascade="all, delete-orphan",
@@ -70,7 +81,7 @@ class UserTermAcceptance(Base):
     )
 
     # Quan hệ với User và Term
-    user: Mapped["User"] = relationship(
+    user: Mapped[User] = relationship(
         "User",
         back_populates="term_acceptances",
     )
